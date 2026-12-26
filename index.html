@@ -1,0 +1,1830 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mugen-Train | Technical Documentation</title>
+
+<style>
+:root {
+  --ink:#20252d;
+  --muted:#68717d;
+  --red:#b63835;
+  --red-light:#f8e9e7;
+  --gold:#c49a55;
+  --blue:#426d91;
+  --green:#548b76;
+  --paper:#f5f3ef;
+  --white:#fff;
+  --line:#e4e0d9;
+  --dark:#252a32;
+}
+
+* { box-sizing:border-box; }
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:100px;
+}
+
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  line-height:1.65;
+}
+
+a { color:var(--red); }
+
+.progress-track {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+  background:transparent;
+  z-index:1000;
+}
+
+.progress-bar {
+  height:100%;
+  width:0;
+  background:var(--gold);
+}
+
+header {
+  position:relative;
+  overflow:hidden;
+  background:var(--dark);
+  color:white;
+  padding:65px 8%;
+  border-bottom:5px solid var(--red);
+}
+
+header:after {
+  content:"";
+  position:absolute;
+  width:390px;
+  height:390px;
+  right:-100px;
+  top:-180px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 35px rgba(255,255,255,.025),
+    0 0 0 75px rgba(255,255,255,.02);
+}
+
+.hero-content {
+  position:relative;
+  z-index:1;
+  max-width:760px;
+}
+
+header .eyebrow {
+  color:#e2b86f;
+  text-transform:uppercase;
+  letter-spacing:3px;
+  font-size:11px;
+  font-weight:800;
+}
+
+header h1 {
+  font-size:clamp(40px,6vw,66px);
+  letter-spacing:-2px;
+  line-height:1.1;
+  margin:14px 0 12px;
+}
+
+header h1 span { color:#e2b86f; }
+
+header p {
+  max-width:700px;
+  color:#d3d6dc;
+  font-size:16px;
+}
+
+header .meta {
+  margin-top:25px;
+  color:#aeb5bf;
+  font-size:12px;
+}
+
+.hero-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:24px;
+}
+
+.hero-tags span {
+  border:1px solid rgba(255,255,255,.2);
+  padding:6px 11px;
+  border-radius:30px;
+  color:#dce0e5;
+  font-size:11px;
+}
+
+.layout {
+  max-width:1360px;
+  margin:0 auto;
+  padding:38px 28px 70px;
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:35px;
+  align-items:start;
+}
+
+.sidebar {
+  position:sticky;
+  top:24px;
+  align-self:start;
+}
+
+.sidebar-card {
+  background:white;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.sidebar-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+}
+
+.sidebar-heading strong {
+  color:var(--ink);
+  font-size:13px;
+}
+
+.sidebar-heading span {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.nav-search {
+  width:100%;
+  padding:10px 11px;
+  margin-bottom:12px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:#faf9f7;
+  font:inherit;
+  font-size:12px;
+  outline:none;
+}
+
+.nav-search:focus {
+  border-color:var(--red);
+}
+
+nav {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  max-height:60vh;
+  overflow-y:auto;
+}
+
+nav a {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#59616c;
+  text-decoration:none;
+  padding:8px 9px;
+  border-radius:7px;
+  font-size:12px;
+  transition:.2s;
+}
+
+nav a:hover {
+  background:#f7f1ed;
+  color:var(--red);
+}
+
+nav a.active {
+  background:var(--red-light);
+  color:var(--red);
+  font-weight:800;
+}
+
+.nav-num {
+  width:22px;
+  height:22px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#f0eeea;
+  font-size:9px;
+  font-weight:800;
+  flex-shrink:0;
+}
+
+nav a.active .nav-num {
+  background:var(--red);
+  color:white;
+}
+
+.sidebar-tip {
+  margin-top:18px;
+  padding:13px;
+  background:#f7f4ef;
+  border-radius:8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.sidebar-tip strong {
+  display:block;
+  color:var(--ink);
+  margin-bottom:4px;
+}
+
+main { min-width:0; }
+
+section {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:30px;
+  margin-bottom:24px;
+  scroll-margin-top:90px;
+}
+
+h2 {
+  font-size:25px;
+  line-height:1.3;
+  margin:0 0 18px;
+}
+
+h3 {
+  font-size:17px;
+  margin:24px 0 8px;
+}
+
+p { color:#505965; }
+
+.lead {
+  font-size:17px;
+  color:#3d4651;
+}
+
+.kicker {
+  color:var(--red);
+  text-transform:uppercase;
+  letter-spacing:2px;
+  font-size:10px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.section-title {
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  margin-bottom:18px;
+}
+
+.section-index {
+  flex-shrink:0;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  background:var(--red-light);
+  color:var(--red);
+  font-size:11px;
+  font-weight:900;
+}
+
+.section-title h2 { margin:0; }
+
+.section-subtitle {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:4px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.tile {
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:17px;
+  background:#fff;
+}
+
+.tile strong {
+  display:block;
+  margin-bottom:5px;
+}
+
+.tile span {
+  font-size:13px;
+  color:var(--muted);
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  margin:15px 0;
+}
+
+th {
+  background:#f0eeea;
+  text-align:left;
+  color:#303741;
+  font-weight:700;
+}
+
+td,th {
+  padding:11px;
+  border:1px solid var(--line);
+  vertical-align:top;
+}
+
+code {
+  background:#f1efeb;
+  padding:2px 5px;
+  border-radius:4px;
+  font-family:Consolas,monospace;
+  font-size:12px;
+}
+
+pre {
+  position:relative;
+  background:#252a32;
+  color:#e9edf2;
+  padding:18px;
+  border-radius:8px;
+  overflow:auto;
+  font-size:12px;
+  line-height:1.6;
+}
+
+pre code {
+  padding:0;
+  background:none;
+  color:inherit;
+}
+
+.diagram {
+  background:#fbfaf8;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
+  overflow-x:auto;
+  margin:18px 0;
+}
+
+.diagram svg {
+  display:block;
+  min-width:680px;
+  width:100%;
+  height:auto;
+}
+
+.note {
+  border-left:4px solid var(--gold);
+  padding:13px 16px;
+  background:#faf7f0;
+  color:#62553f;
+  font-size:13px;
+  margin:18px 0;
+}
+
+.warning {
+  border-left:4px solid var(--red);
+  padding:13px 16px;
+  background:#fbf2f1;
+  color:#70413f;
+  font-size:13px;
+  margin:18px 0;
+}
+
+/* METRO MAP */
+
+.metro-section {
+  padding:30px;
+  background:#fff;
+}
+
+.metro-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.metro-heading h2 { margin-bottom:5px; }
+
+.metro-heading p {
+  font-size:13px;
+  margin-top:0;
+}
+
+.metro-badge {
+  background:#f7eeee;
+  color:var(--red);
+  padding:6px 11px;
+  border-radius:5px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.metro-map {
+  margin-top:22px;
+  padding:22px 16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:
+    linear-gradient(rgba(37,42,50,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(37,42,50,.025) 1px,transparent 1px),
+    #fbfaf8;
+  background-size:25px 25px;
+  overflow:hidden;
+}
+
+.metro-desktop {
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.metro-mobile {
+  display:none;
+}
+
+.metro-line {
+  fill:none;
+  stroke-width:7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.metro-main-line { stroke:var(--red); }
+.metro-branch-line { stroke:var(--blue); }
+.metro-final-line { stroke:var(--gold); }
+
+.station {
+  cursor:pointer;
+  text-decoration:none;
+}
+
+.station circle {
+  fill:white;
+  stroke:var(--red);
+  stroke-width:5;
+  transition:.2s;
+}
+
+.station text {
+  fill:var(--ink);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  text-anchor:middle;
+}
+
+.station .station-number {
+  fill:var(--red);
+  font-size:10px;
+  font-weight:900;
+}
+
+.station:hover circle,
+.station.active circle {
+  fill:var(--red);
+  stroke:white;
+  stroke-width:5;
+}
+
+.station:hover .station-number,
+.station.active .station-number {
+  fill:white;
+}
+
+.station:hover text:not(.station-number),
+.station.active text:not(.station-number) {
+  fill:var(--red);
+}
+
+.station.interchange circle {
+  stroke:var(--gold);
+  stroke-width:7;
+}
+
+.station.interchange .station-number {
+  fill:#a47731;
+}
+
+.metro-legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:17px;
+  margin-top:18px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+}
+
+.legend-item {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.legend-line {
+  width:22px;
+  height:5px;
+  border-radius:5px;
+}
+
+.legend-circle {
+  width:12px;
+  height:12px;
+  border:3px solid var(--red);
+  border-radius:50%;
+  background:white;
+}
+
+.metro-hint {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:13px;
+}
+
+/* MAP SECTION CARDS */
+
+.station-directory {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin-top:20px;
+}
+
+.station-link {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:10px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:8px;
+  text-decoration:none;
+  color:var(--ink);
+  transition:.2s;
+}
+
+.station-link:hover {
+  border-color:var(--red);
+  background:#fff8f7;
+  transform:translateY(-2px);
+}
+
+.station-link b {
+  width:25px;
+  height:25px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  background:var(--red-light);
+  color:var(--red);
+  border-radius:50%;
+  font-size:10px;
+}
+
+.station-link span {
+  font-size:11px;
+  font-weight:700;
+}
+
+/* FOOTER AND BUTTONS */
+
+.copy-button {
+  position:absolute;
+  top:8px;
+  right:8px;
+  border:1px solid #59616c;
+  border-radius:5px;
+  background:#39414b;
+  color:white;
+  padding:5px 9px;
+  cursor:pointer;
+  font-size:10px;
+}
+
+.copy-button:hover { background:#535d68; }
+
+.copy-wrap { position:relative; }
+
+.back-top {
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  background:var(--dark);
+  color:white;
+  border-radius:9px;
+  text-decoration:none;
+  font-size:20px;
+  box-shadow:0 5px 20px rgba(0,0,0,.15);
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  z-index:100;
+}
+
+.back-top.visible {
+  opacity:1;
+  pointer-events:auto;
+}
+
+footer {
+  background:var(--dark);
+  color:#aeb5bf;
+  text-align:center;
+  padding:28px;
+  font-size:12px;
+}
+
+footer strong {
+  color:white;
+  display:block;
+  margin-bottom:4px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:950px) {
+  .layout {
+    grid-template-columns:210px minmax(0,1fr);
+    gap:20px;
+  }
+
+  .station-directory {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:800px) {
+  .layout {
+    grid-template-columns:1fr;
+    padding:25px 18px 55px;
+  }
+
+  .sidebar {
+    position:static;
+  }
+
+  .sidebar-card {
+    padding:15px;
+  }
+
+  nav {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:none;
+  }
+
+  .sidebar-tip { display:none; }
+
+  .metro-desktop { display:none; }
+
+  .metro-mobile {
+    display:block;
+    width:100%;
+    max-width:500px;
+    margin:auto;
+  }
+
+  section { padding:23px; }
+}
+
+@media(max-width:520px) {
+  header { padding:45px 7%; }
+
+  header h1 { font-size:42px; }
+
+  .grid { grid-template-columns:1fr; }
+
+  .station-directory { grid-template-columns:1fr; }
+
+  nav { grid-template-columns:1fr 1fr; }
+
+  section { padding:19px; }
+
+  .metro-section { padding:18px; }
+
+  h2 { font-size:22px; }
+
+  .section-title h2 { font-size:21px; }
+}
+</style>
+</head>
+
+<body id="top">
+
+<div class="progress-track">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<header>
+  <div class="hero-content">
+    <div class="eyebrow">Software Project Documentation</div>
+    <h1>Mugen-<span>Train</span></h1>
+    <p>
+      A web-based railway management application designed to support
+      train information management and passenger ticket reservation.
+    </p>
+    <div class="meta">
+      Technical overview · Architecture · Database design · Setup considerations
+    </div>
+    <div class="hero-tags">
+      <span>Railway Management</span>
+      <span>PHP Application</span>
+      <span>Database Design</span>
+      <span>Technical Reference</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar-card">
+    <div class="sidebar-heading">
+      <strong>Documentation</strong>
+      <span>11 SECTIONS</span>
+    </div>
+
+    <input
+      class="nav-search"
+      id="navSearch"
+      type="search"
+      placeholder="Find a section..."
+      aria-label="Search documentation sections"
+    >
+
+    <nav id="sectionNav">
+      <a href="#overview"><span class="nav-num">01</span> Project Overview</a>
+      <a href="#objectives"><span class="nav-num">02</span> Objectives</a>
+      <a href="#features"><span class="nav-num">03</span> Application Areas</a>
+      <a href="#architecture"><span class="nav-num">04</span> Architecture Design</a>
+      <a href="#database"><span class="nav-num">05</span> Database Design</a>
+      <a href="#entities"><span class="nav-num">06</span> Database Entities</a>
+      <a href="#technology"><span class="nav-num">07</span> Technology Stack</a>
+      <a href="#structure"><span class="nav-num">08</span> Repository Structure</a>
+      <a href="#setup"><span class="nav-num">09</span> Setup Considerations</a>
+      <a href="#limitations"><span class="nav-num">10</span> Documentation Notes</a>
+      <a href="#references"><span class="nav-num">11</span> References</a>
+    </nav>
+
+    <div class="sidebar-tip">
+      <strong>Navigation tip</strong>
+      Search for a topic or select a section. The active section is highlighted as you read.
+    </div>
+  </div>
+</aside>
+
+<main>
+
+<!-- METRO MAP -->
+<section class="metro-section" id="map">
+  <div class="kicker">Navigate the documentation</div>
+
+  <div class="metro-heading">
+    <div>
+      <h2>Mugen-Train Route Map</h2>
+      <p>11 stations connecting every part of the project documentation.</p>
+    </div>
+    <span class="metro-badge">INTERACTIVE MAP</span>
+  </div>
+
+  <div class="metro-map">
+
+    <!-- Desktop transit map -->
+    <svg class="metro-desktop"
+         viewBox="0 0 900 510"
+         xmlns="http://www.w3.org/2000/svg"
+         role="img"
+         aria-label="Interactive Mugen-Train metro map with eleven documentation stations">
+
+      <!-- Main red route -->
+      <path class="metro-line metro-main-line"
+            d="M85 105 H815 Q850 105 850 140 V190"/>
+
+      <!-- Blue route -->
+      <path class="metro-line metro-branch-line"
+            d="M850 190 V300 Q850 335 815 335 H85"/>
+
+      <!-- Gold route -->
+      <path class="metro-line metro-final-line"
+            d="M85 335 V405 H450"/>
+
+      <!-- Route direction indicators -->
+      <path d="M350 105 l-12 -8 v16 z" fill="#b63835"/>
+      <path d="M570 105 l-12 -8 v16 z" fill="#b63835"/>
+      <path d="M570 335 l12 -8 v16 z" fill="#426d91"/>
+      <path d="M350 335 l12 -8 v16 z" fill="#426d91"/>
+
+      <!-- Station 01 -->
+      <a href="#overview" class="station" data-section="overview">
+        <circle cx="85" cy="105" r="12"/>
+        <text x="85" y="77">01</text>
+        <text x="85" y="145">Overview</text>
+      </a>
+
+      <!-- Station 02 -->
+      <a href="#objectives" class="station" data-section="objectives">
+        <circle cx="230" cy="105" r="12"/>
+        <text x="230" y="77">02</text>
+        <text x="230" y="145">Objectives</text>
+      </a>
+
+      <!-- Station 03 -->
+      <a href="#features" class="station" data-section="features">
+        <circle cx="375" cy="105" r="12"/>
+        <text x="375" y="77">03</text>
+        <text x="375" y="145">Application</text>
+      </a>
+
+      <!-- Station 04 -->
+      <a href="#architecture" class="station" data-section="architecture">
+        <circle cx="520" cy="105" r="12"/>
+        <text x="520" y="77">04</text>
+        <text x="520" y="145">Architecture</text>
+      </a>
+
+      <!-- Station 05 -->
+      <a href="#database" class="station" data-section="database">
+        <circle cx="665" cy="105" r="12"/>
+        <text x="665" y="77">05</text>
+        <text x="665" y="145">Database</text>
+      </a>
+
+      <!-- Station 06 -->
+      <a href="#entities" class="station interchange" data-section="entities">
+        <circle cx="850" cy="190" r="14"/>
+        <text x="850" y="160">06</text>
+        <text x="850" y="220">Entities</text>
+      </a>
+
+      <!-- Station 07 -->
+      <a href="#technology" class="station" data-section="technology">
+        <circle cx="665" cy="335" r="12"/>
+        <text x="665" y="305">07</text>
+        <text x="665" y="375">Technology</text>
+      </a>
+
+      <!-- Station 08 -->
+      <a href="#structure" class="station" data-section="structure">
+        <circle cx="520" cy="335" r="12"/>
+        <text x="520" y="305">08</text>
+        <text x="520" y="375">Repository</text>
+      </a>
+
+      <!-- Station 09 -->
+      <a href="#setup" class="station" data-section="setup">
+        <circle cx="375" cy="335" r="12"/>
+        <text x="375" y="305">09</text>
+        <text x="375" y="375">Setup</text>
+      </a>
+
+      <!-- Station 10 -->
+      <a href="#limitations" class="station" data-section="limitations">
+        <circle cx="230" cy="335" r="12"/>
+        <text x="230" y="305">10</text>
+        <text x="230" y="375">Verification</text>
+      </a>
+
+      <!-- Station 11 -->
+      <a href="#references" class="station interchange" data-section="references">
+        <circle cx="85" cy="405" r="14"/>
+        <text x="85" y="375">11</text>
+        <text x="85" y="445">References</text>
+      </a>
+
+      <text x="450" y="480"
+            text-anchor="middle"
+            fill="#68717d"
+            font-size="11">
+        END OF DOCUMENTATION ROUTE
+      </text>
+    </svg>
+
+    <!-- Mobile vertical metro map -->
+    <svg class="metro-mobile"
+         viewBox="0 0 360 1010"
+         xmlns="http://www.w3.org/2000/svg"
+         role="img"
+         aria-label="Vertical Mugen-Train documentation metro route">
+
+      <path d="M55 55 V480"
+            stroke="#b63835" stroke-width="7" fill="none"
+            stroke-linecap="round"/>
+
+      <path d="M55 480 V850"
+            stroke="#426d91" stroke-width="7" fill="none"
+            stroke-linecap="round"/>
+
+      <path d="M55 850 V950"
+            stroke="#c49a55" stroke-width="7" fill="none"
+            stroke-linecap="round"/>
+
+      <g class="mobile-station" data-section="overview">
+        <a href="#overview" class="station">
+          <circle cx="55" cy="55" r="12"/>
+          <text x="55" y="59" text-anchor="middle" fill="#b63835" font-size="9">01</text>
+          <text x="90" y="59" fill="#20252d" font-size="13" font-weight="bold">Project Overview</text>
+        </a>
+      </g>
+
+      <a href="#objectives" class="station">
+        <circle cx="55" cy="145" r="12"/>
+        <text x="55" y="149" text-anchor="middle" fill="#b63835" font-size="9">02</text>
+        <text x="90" y="149" fill="#20252d" font-size="13" font-weight="bold">Objectives</text>
+      </a>
+
+      <a href="#features" class="station">
+        <circle cx="55" cy="235" r="12"/>
+        <text x="55" y="239" text-anchor="middle" fill="#b63835" font-size="9">03</text>
+        <text x="90" y="239" fill="#20252d" font-size="13" font-weight="bold">Application Areas</text>
+      </a>
+
+      <a href="#architecture" class="station">
+        <circle cx="55" cy="325" r="12"/>
+        <text x="55" y="329" text-anchor="middle" fill="#b63835" font-size="9">04</text>
+        <text x="90" y="329" fill="#20252d" font-size="13" font-weight="bold">Architecture Design</text>
+      </a>
+
+      <a href="#database" class="station">
+        <circle cx="55" cy="415" r="12"/>
+        <text x="55" y="419" text-anchor="middle" fill="#b63835" font-size="9">05</text>
+        <text x="90" y="419" fill="#20252d" font-size="13" font-weight="bold">Database Design</text>
+      </a>
+
+      <a href="#entities" class="station interchange">
+        <circle cx="55" cy="505" r="14"/>
+        <text x="55" y="509" text-anchor="middle" fill="#a47731" font-size="9">06</text>
+        <text x="90" y="509" fill="#20252d" font-size="13" font-weight="bold">Database Entities</text>
+      </a>
+
+      <a href="#technology" class="station">
+        <circle cx="55" cy="595" r="12"/>
+        <text x="55" y="599" text-anchor="middle" fill="#426d91" font-size="9">07</text>
+        <text x="90" y="599" fill="#20252d" font-size="13" font-weight="bold">Technology Stack</text>
+      </a>
+
+      <a href="#structure" class="station">
+        <circle cx="55" cy="685" r="12"/>
+        <text x="55" y="689" text-anchor="middle" fill="#426d91" font-size="9">08</text>
+        <text x="90" y="689" fill="#20252d" font-size="13" font-weight="bold">Repository Structure</text>
+      </a>
+
+      <a href="#setup" class="station">
+        <circle cx="55" cy="775" r="12"/>
+        <text x="55" y="779" text-anchor="middle" fill="#426d91" font-size="9">09</text>
+        <text x="90" y="779" fill="#20252d" font-size="13" font-weight="bold">Setup Considerations</text>
+      </a>
+
+      <a href="#limitations" class="station">
+        <circle cx="55" cy="865" r="12"/>
+        <text x="55" y="869" text-anchor="middle" fill="#c49a55" font-size="9">10</text>
+        <text x="90" y="869" fill="#20252d" font-size="13" font-weight="bold">Documentation Notes</text>
+      </a>
+
+      <a href="#references" class="station interchange">
+        <circle cx="55" cy="955" r="14"/>
+        <text x="55" y="959" text-anchor="middle" fill="#a47731" font-size="9">11</text>
+        <text x="90" y="959" fill="#20252d" font-size="13" font-weight="bold">References</text>
+      </a>
+    </svg>
+
+    <div class="metro-legend">
+      <div class="legend-item">
+        <span class="legend-line" style="background:#b63835"></span>
+        Project overview
+      </div>
+      <div class="legend-item">
+        <span class="legend-line" style="background:#426d91"></span>
+        Technical implementation
+      </div>
+      <div class="legend-item">
+        <span class="legend-line" style="background:#c49a55"></span>
+        Verification and references
+      </div>
+      <div class="legend-item">
+        <span class="legend-circle"></span>
+        Documentation station
+      </div>
+    </div>
+
+    <p class="metro-hint">
+      Select any station to jump directly to its section. The map is also available in a vertical layout on mobile.
+    </p>
+  </div>
+
+  <div class="station-directory">
+    <a class="station-link" href="#overview"><b>01</b><span>Project Overview</span></a>
+    <a class="station-link" href="#objectives"><b>02</b><span>Objectives</span></a>
+    <a class="station-link" href="#features"><b>03</b><span>Application Areas</span></a>
+    <a class="station-link" href="#architecture"><b>04</b><span>Architecture</span></a>
+    <a class="station-link" href="#database"><b>05</b><span>Database Design</span></a>
+    <a class="station-link" href="#entities"><b>06</b><span>Database Entities</span></a>
+    <a class="station-link" href="#technology"><b>07</b><span>Technology Stack</span></a>
+    <a class="station-link" href="#structure"><b>08</b><span>Repository</span></a>
+    <a class="station-link" href="#setup"><b>09</b><span>Setup</span></a>
+    <a class="station-link" href="#limitations"><b>10</b><span>Documentation Notes</span></a>
+    <a class="station-link" href="#references"><b>11</b><span>References</span></a>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="kicker">01 / Introduction</div>
+  <div class="section-title">
+    <div class="section-index">01</div>
+    <div>
+      <h2>Project Overview</h2>
+      <div class="section-subtitle">What the application is and what it covers.</div>
+    </div>
+  </div>
+
+  <p class="lead">
+    Mugen-Train is a web-based railway management system intended
+    to let users reserve or purchase train tickets through an online
+    application.
+  </p>
+
+  <p>
+    The repository separates the application into User, Admin,
+    authentication, and database-connection areas. Its database
+    script defines the core railway entities, including trains,
+    routes, blocks, seats, passengers, and tickets.
+  </p>
+
+  <div class="grid">
+    <div class="tile">
+      <strong>Application type</strong>
+      <span>Web-based railway management system</span>
+    </div>
+    <div class="tile">
+      <strong>Primary domain</strong>
+      <span>Train and ticket management</span>
+    </div>
+    <div class="tile">
+      <strong>Backend language indicated</strong>
+      <span>PHP</span>
+    </div>
+    <div class="tile">
+      <strong>Database script</strong>
+      <span>Oracle-style SQL and PL/SQL syntax</span>
+    </div>
+  </div>
+</section>
+
+<section id="objectives">
+  <div class="kicker">02 / Purpose</div>
+  <div class="section-title">
+    <div class="section-index">02</div>
+    <div>
+      <h2>Project Objectives</h2>
+      <div class="section-subtitle">The main goals of the system.</div>
+    </div>
+  </div>
+
+  <ul>
+    <li>Provide a web-based interface for railway ticket reservations.</li>
+    <li>Organize train, route, coach/block, and seat information.</li>
+    <li>Associate ticket records with users and selected journeys.</li>
+    <li>Maintain reservation-related information in a structured database.</li>
+    <li>Separate administrative and passenger-facing application areas.</li>
+  </ul>
+</section>
+
+<section id="features">
+  <div class="kicker">03 / Application Areas</div>
+  <div class="section-title">
+    <div class="section-index">03</div>
+    <div>
+      <h2>Application Areas</h2>
+      <div class="section-subtitle">The main areas identified in the repository.</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="tile">
+      <strong>User Area</strong>
+      <span>
+        Passenger-facing application area. The database design
+        supports user records and ticket records associated with users.
+      </span>
+    </div>
+    <div class="tile">
+      <strong>Admin Area</strong>
+      <span>
+        Administrative application area, separated into its own
+        repository directory.
+      </span>
+    </div>
+    <div class="tile">
+      <strong>Authentication</strong>
+      <span>
+        A dedicated authentication directory is present in the
+        repository.
+      </span>
+    </div>
+    <div class="tile">
+      <strong>Database Connectivity</strong>
+      <span>
+        A dedicated connection directory is present. Its configuration
+        should be inspected to establish the exact database driver.
+      </span>
+    </div>
+  </div>
+
+  <div class="note">
+    These are repository-level application areas. Specific screens,
+    validation rules, payment integrations, and administrator
+    permissions should be confirmed by reviewing the source files.
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="kicker">04 / System Design</div>
+  <div class="section-title">
+    <div class="section-index">04</div>
+    <div>
+      <h2>Architecture Design</h2>
+      <div class="section-subtitle">A high-level view of the application's components.</div>
+    </div>
+  </div>
+
+  <p>
+    The following logical architecture illustrates how the repository's
+    main application areas can be understood. It is a high-level
+    representation based on the available project structure, rather
+    than a claim about every internal function call.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 900 510" role="img"
+         aria-label="Mugen-Train logical application architecture">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8"
+          refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6" fill="none"
+            stroke="#9a514c" stroke-width="1.3"/>
+        </marker>
+      </defs>
+
+      <rect x="285" y="20" width="330" height="65" rx="10"
+        fill="#252a32"/>
+      <text x="450" y="47" text-anchor="middle"
+        fill="white" font-size="17" font-weight="bold">Web Browser</text>
+      <text x="450" y="67" text-anchor="middle"
+        fill="#d5d9df" font-size="11">Passenger / Administrator</text>
+
+      <path d="M450 85 V125" stroke="#9a514c"
+        stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="285" y="130" width="330" height="65" rx="10"
+        fill="#b63835"/>
+      <text x="450" y="157" text-anchor="middle"
+        fill="white" font-size="17" font-weight="bold">PHP Web Application</text>
+      <text x="450" y="177" text-anchor="middle"
+        fill="#fff0ef" font-size="11">Application request handling</text>
+
+      <path d="M450 195 V225 M160 225 H740 M160 225 V250 M405 225 V250 M740 225 V250"
+        fill="none" stroke="#9a514c" stroke-width="2"
+        marker-end="url(#arr)"/>
+
+      <rect x="45" y="255" width="230" height="85" rx="9"
+        fill="#fff" stroke="#c49a55" stroke-width="2"/>
+      <text x="160" y="285" text-anchor="middle"
+        fill="#252a32" font-size="16" font-weight="bold">User Area</text>
+      <text x="160" y="307" text-anchor="middle"
+        fill="#68717d" font-size="12">Passenger-facing pages</text>
+      <text x="160" y="324" text-anchor="middle"
+        fill="#68717d" font-size="11">Ticket-related workflows</text>
+
+      <rect x="290" y="255" width="230" height="85" rx="9"
+        fill="#fff" stroke="#c49a55" stroke-width="2"/>
+      <text x="405" y="285" text-anchor="middle"
+        fill="#252a32" font-size="16" font-weight="bold">Admin Area</text>
+      <text x="405" y="307" text-anchor="middle"
+        fill="#68717d" font-size="12">Administrative pages</text>
+      <text x="405" y="324" text-anchor="middle"
+        fill="#68717d" font-size="11">Management interface</text>
+
+      <rect x="635" y="255" width="230" height="85" rx="9"
+        fill="#fff" stroke="#c49a55" stroke-width="2"/>
+      <text x="750" y="285" text-anchor="middle"
+        fill="#252a32" font-size="16" font-weight="bold">Authentication</text>
+      <text x="750" y="307" text-anchor="middle"
+        fill="#68717d" font-size="12">Authentication components</text>
+      <text x="750" y="324" text-anchor="middle"
+        fill="#68717d" font-size="11">Login / account handling</text>
+
+      <path d="M160 340 V380 H450 V405 M405 340 V380 M750 340 V380 H450"
+        fill="none" stroke="#9a514c" stroke-width="2"
+        marker-end="url(#arr)"/>
+
+      <rect x="285" y="410" width="330" height="75" rx="10"
+        fill="#252a32"/>
+      <text x="450" y="440" text-anchor="middle"
+        fill="white" font-size="17" font-weight="bold">Database Layer</text>
+      <text x="450" y="461" text-anchor="middle"
+        fill="#d5d9df" font-size="12">Users · Trains · Routes · Seats · Tickets</text>
+    </svg>
+  </div>
+
+  <h3>Architecture components</h3>
+  <table>
+    <tr><th>Component</th><th>Responsibility</th></tr>
+    <tr><td>Web Browser</td><td>Provides the interface through which users interact with the application.</td></tr>
+    <tr><td>PHP Application</td><td>Represents the server-side application layer indicated by the repository's PHP source.</td></tr>
+    <tr><td>User Area</td><td>Contains the passenger-facing application pages.</td></tr>
+    <tr><td>Admin Area</td><td>Contains the administrative application pages.</td></tr>
+    <tr><td>Authentication</td><td>Contains the repository's authentication-related components.</td></tr>
+    <tr><td>Database Layer</td><td>Stores the railway, account, route, seat, and ticket data represented in the SQL script.</td></tr>
+  </table>
+</section>
+
+<section id="database">
+  <div class="kicker">05 / Data Architecture</div>
+  <div class="section-title">
+    <div class="section-index">05</div>
+    <div>
+      <h2>Database Design — Entity Relationship Diagram</h2>
+      <div class="section-subtitle">Core relational entities and their connections.</div>
+    </div>
+  </div>
+
+  <p>
+    The database script defines a relational structure for managing
+    railway resources and ticket records. The diagram below represents
+    the main entities and their foreign-key relationships.
+  </p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 1000 700" role="img"
+       aria-label="Mugen-Train database entity relationship diagram">
+    <defs>
+      <marker id="dbarr" markerWidth="8" markerHeight="8"
+        refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6" fill="none"
+          stroke="#b63835" stroke-width="1.2"/>
+      </marker>
+    </defs>
+
+    <rect x="25" y="30" width="205" height="145" rx="7"
+      fill="white" stroke="#b63835" stroke-width="2"/>
+    <rect x="25" y="30" width="205" height="31" rx="7" fill="#b63835"/>
+    <text x="127" y="51" fill="white" text-anchor="middle"
+      font-size="14" font-weight="bold">USERS</text>
+    <text x="40" y="82" font-size="11" fill="#252a32">PK  id</text>
+    <text x="40" y="101" font-size="11" fill="#252a32">username</text>
+    <text x="40" y="120" font-size="11" fill="#252a32">Email</text>
+    <text x="40" y="139" font-size="11" fill="#252a32">mobile, dob</text>
+    <text x="40" y="158" font-size="11" fill="#252a32">password, isAdmin</text>
+
+    <rect x="390" y="30" width="250" height="230" rx="7"
+      fill="white" stroke="#b63835" stroke-width="2"/>
+    <rect x="390" y="30" width="250" height="31" rx="7" fill="#b63835"/>
+    <text x="515" y="51" fill="white" text-anchor="middle"
+      font-size="14" font-weight="bold">TICKETS</text>
+    <text x="405" y="82" font-size="11" fill="#252a32">PK  TICKET_ID</text>
+    <text x="405" y="101" font-size="11" fill="#252a32">FK  TRAIN_ID</text>
+    <text x="405" y="120" font-size="11" fill="#252a32">FK  USER_ID</text>
+    <text x="405" y="139" font-size="11" fill="#252a32">FK  ROUTE_ID</text>
+    <text x="405" y="158" font-size="11" fill="#252a32">TRAVEL_DATE</text>
+    <text x="405" y="177" font-size="11" fill="#252a32">ARRIVAL_TIME, DEPARTURE_TIME</text>
+    <text x="405" y="196" font-size="11" fill="#252a32">FK  BID, SID</text>
+    <text x="405" y="215" font-size="11" fill="#252a32">SEAT_NUM, CLASS, FARE</text>
+    <text x="405" y="234" font-size="11" fill="#252a32">STATUS</text>
+
+    <rect x="770" y="30" width="205" height="125" rx="7"
+      fill="white" stroke="#c49a55" stroke-width="2"/>
+    <rect x="770" y="30" width="205" height="31" rx="7" fill="#c49a55"/>
+    <text x="872" y="51" fill="#252a32" text-anchor="middle"
+      font-size="14" font-weight="bold">TRAINS</text>
+    <text x="785" y="82" font-size="11" fill="#252a32">PK  TID</text>
+    <text x="785" y="101" font-size="11" fill="#252a32">TNAME</text>
+    <text x="785" y="120" font-size="11" fill="#252a32">TOTAL_SEATS</text>
+    <text x="785" y="139" font-size="11" fill="#252a32">TOTAL_BLOCKS</text>
+
+    <rect x="25" y="300" width="205" height="120" rx="7"
+      fill="white" stroke="#c49a55" stroke-width="2"/>
+    <rect x="25" y="300" width="205" height="31" rx="7" fill="#c49a55"/>
+    <text x="127" y="321" fill="#252a32" text-anchor="middle"
+      font-size="14" font-weight="bold">ROUTES</text>
+    <text x="40" y="352" font-size="11" fill="#252a32">PK  ROUTE_ID</text>
+    <text x="40" y="371" font-size="11" fill="#252a32">SOURCE</text>
+    <text x="40" y="390" font-size="11" fill="#252a32">DEST</text>
+    <text x="40" y="409" font-size="11" fill="#252a32">FARE</text>
+
+    <rect x="390" y="320" width="250" height="135" rx="7"
+      fill="white" stroke="#c49a55" stroke-width="2"/>
+    <rect x="390" y="320" width="250" height="31" rx="7" fill="#c49a55"/>
+    <text x="515" y="341" fill="#252a32" text-anchor="middle"
+      font-size="13" font-weight="bold">ROUTE_TRAIN_JUNCTION</text>
+    <text x="405" y="372" font-size="11" fill="#252a32">FK  ROUTE_ID</text>
+    <text x="405" y="391" font-size="11" fill="#252a32">FK  TID</text>
+    <text x="405" y="410" font-size="11" fill="#252a32">ARRIVAL_TIME</text>
+    <text x="405" y="429" font-size="11" fill="#252a32">DEPARTURE_TIME</text>
+
+    <rect x="770" y="260" width="205" height="145" rx="7"
+      fill="white" stroke="#c49a55" stroke-width="2"/>
+    <rect x="770" y="260" width="205" height="31" rx="7" fill="#c49a55"/>
+    <text x="872" y="281" fill="#252a32" text-anchor="middle"
+      font-size="14" font-weight="bold">BLOCKS</text>
+    <text x="785" y="312" font-size="11" fill="#252a32">PK  BID</text>
+    <text x="785" y="331" font-size="11" fill="#252a32">FK  TID</text>
+    <text x="785" y="350" font-size="11" fill="#252a32">B_NAME</text>
+    <text x="785" y="369" font-size="11" fill="#252a32">TOTAL_SEATS</text>
+    <text x="785" y="388" font-size="11" fill="#252a32">CLASS, FARE</text>
+
+    <rect x="770" y="485" width="205" height="125" rx="7"
+      fill="white" stroke="#c49a55" stroke-width="2"/>
+    <rect x="770" y="485" width="205" height="31" rx="7" fill="#c49a55"/>
+    <text x="872" y="506" fill="#252a32" text-anchor="middle"
+      font-size="14" font-weight="bold">SEATS</text>
+    <text x="785" y="537" font-size="11" fill="#252a32">PK  SID</text>
+    <text x="785" y="556" font-size="11" fill="#252a32">SEAT_NUM</text>
+    <text x="785" y="575" font-size="11" fill="#252a32">FK  TID, BID</text>
+    <text x="785" y="594" font-size="11" fill="#252a32">CLASS</text>
+
+    <path d="M230 100 H310 V120 H390" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="270" y="91" font-size="10" fill="#68717d">1 : many</text>
+
+    <path d="M770 95 H700 V100 H640" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="682" y="83" font-size="10" fill="#68717d">1 : many</text>
+
+    <path d="M230 360 H310 V150 H390" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="242" y="349" font-size="10" fill="#68717d">1 : many</text>
+
+    <path d="M515 260 V320" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="525" y="293" font-size="10" fill="#68717d">Route link</text>
+
+    <path d="M770 105 H720 V385 H640" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="705" y="375" font-size="10" fill="#68717d">Train link</text>
+
+    <path d="M872 155 V260" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="882" y="215" font-size="10" fill="#68717d">1 : many</text>
+
+    <path d="M872 405 V485" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="882" y="449" font-size="10" fill="#68717d">1 : many</text>
+
+    <path d="M640 190 H700 V550 H770" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="686" y="540" font-size="10" fill="#68717d">Seat reference</text>
+
+    <path d="M770 335 H700 V220 H640" fill="none"
+      stroke="#b63835" stroke-width="2" marker-end="url(#dbarr)"/>
+    <text x="700" y="245" font-size="10" fill="#68717d">Block reference</text>
+  </svg>
+  </div>
+
+  <div class="note">
+    PK = Primary Key · FK = Foreign Key. The diagram is a conceptual
+    rendering of the relationships declared in the supplied SQL script.
+    Verify exact constraints and cardinalities against the final
+    executable database schema before using it as a production ERD.
+  </div>
+</section>
+
+<section id="entities">
+  <div class="kicker">06 / Data Dictionary</div>
+  <div class="section-title">
+    <div class="section-index">06</div>
+    <div>
+      <h2>Database Entities</h2>
+      <div class="section-subtitle">A quick reference to the main database tables.</div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Entity</th><th>Purpose</th><th>Important attributes</th></tr>
+    <tr>
+      <td><strong>USERS</strong></td>
+      <td>Stores account and passenger information.</td>
+      <td>id, username, Email, mobile, dob, password, isAdmin</td>
+    </tr>
+    <tr>
+      <td><strong>TRAINS</strong></td>
+      <td>Stores train-level information.</td>
+      <td>TID, TNAME, TOTAL_SEATS, TOTAL_BLOCKS</td>
+    </tr>
+    <tr>
+      <td><strong>BLOCKS</strong></td>
+      <td>Represents train blocks or coaches and their class and fare information.</td>
+      <td>BID, TID, B_NAME, TOTAL_SEATS, CLASS, FARE</td>
+    </tr>
+    <tr>
+      <td><strong>SEATS</strong></td>
+      <td>Stores seat information associated with trains and blocks.</td>
+      <td>SID, SEAT_NUM, TID, BID, CLASS</td>
+    </tr>
+    <tr>
+      <td><strong>ROUTES</strong></td>
+      <td>Stores journey origin, destination, and fare information.</td>
+      <td>ROUTE_ID, SOURCE, DEST, FARE</td>
+    </tr>
+    <tr>
+      <td><strong>ROUTE_TRAIN_JUNCTION</strong></td>
+      <td>Connects trains with routes and stores schedule information.</td>
+      <td>ROUTE_ID, TID, ARRIVAL_TIME, DEPARTURE_TIME</td>
+    </tr>
+    <tr>
+      <td><strong>TICKETS</strong></td>
+      <td>Stores ticket and journey-related records.</td>
+      <td>TICKET_ID, TRAIN_ID, USER_ID, ROUTE_ID, TRAVEL_DATE, BID, SID, FARE, STATUS</td>
+    </tr>
+  </table>
+
+  <h3>Ticket record lifecycle — conceptual view</h3>
+  <p>
+    A ticket record connects a user with a train, route, block,
+    and seat. The database script also defines a ticket status
+    field with a default value of <code>DUE</code>.
+  </p>
+
+  <div class="copy-wrap">
+    <pre>USER
+  |
+  | creates / is associated with
+  v
+TICKET
+  |------ TRAIN
+  |------ ROUTE
+  |------ BLOCK
+  |------ SEAT
+  |
+  +------ TRAVEL_DATE / FARE / STATUS</pre>
+    <button class="copy-button" onclick="copyPrevious(this)">Copy</button>
+  </div>
+</section>
+
+<section id="technology">
+  <div class="kicker">07 / Implementation</div>
+  <div class="section-title">
+    <div class="section-index">07</div>
+    <div>
+      <h2>Technology Stack</h2>
+      <div class="section-subtitle">Languages and technologies indicated by the repository.</div>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Technology</th><th>Evidence / role</th></tr>
+    <tr>
+      <td>PHP</td>
+      <td>Primary language indicated by the repository language statistics and PHP-oriented project structure.</td>
+    </tr>
+    <tr>
+      <td>CSS</td>
+      <td>Used for web interface styling; CSS files are present in the repository.</td>
+    </tr>
+    <tr>
+      <td>Oracle-style SQL / PL/SQL</td>
+      <td>The database script contains Oracle-specific data types, sequences, triggers, and SQL constructs.</td>
+    </tr>
+    <tr>
+      <td>HTML / JavaScript</td>
+      <td>Likely part of the web interface, but the exact frontend implementation should be confirmed by inspecting the source files.</td>
+    </tr>
+  </table>
+
+  <div class="warning">
+    Do not assume that the project uses MySQL simply because it is a
+    PHP application. The provided database script is written using
+    Oracle-style syntax. Confirm the actual database connection
+    implementation in the connect directory.
+  </div>
+</section>
+
+<section id="structure">
+  <div class="kicker">08 / Repository</div>
+  <div class="section-title">
+    <div class="section-index">08</div>
+    <div>
+      <h2>Repository Structure</h2>
+      <div class="section-subtitle">How the project files are organized.</div>
+    </div>
+  </div>
+
+  <p>
+    The following is the top-level structure visible in the public
+    GitHub repository.
+  </p>
+
+  <div class="copy-wrap">
+    <pre>Mugen-Train/
+│
+├── Admin/
+│   └── Administrative application files
+│
+├── Images/
+│   └── Project image assets
+│
+├── User/
+│   └── User-facing application files
+│
+├── auth/
+│   └── Authentication-related files
+│
+├── connect/
+│   └── Database connection-related files
+│
+├── db.sql
+│   └── Database schema and SQL/PLSQL script
+│
+└── README.md
+    └── Project readme</pre>
+    <button class="copy-button" onclick="copyPrevious(this)">Copy</button>
+  </div>
+
+  <p>
+    Directory descriptions are based on folder names. Their internal
+    responsibilities should be validated by examining the individual
+    files.
+  </p>
+
+  <p>
+    <a href="https://github.com/Team-Haikyu/Mugen-Train"
+       target="_blank" rel="noopener noreferrer">
+      View Mugen-Train on GitHub →
+    </a>
+  </p>
+</section>
+
+<section id="setup">
+  <div class="kicker">09 / Environment</div>
+  <div class="section-title">
+    <div class="section-index">09</div>
+    <div>
+      <h2>Setup Considerations</h2>
+      <div class="section-subtitle">Preparing the project for local inspection and development.</div>
+    </div>
+  </div>
+
+  <p>
+    The repository README does not currently document a complete
+    installation procedure. The following steps are a cautious
+    starting point for examining and preparing the application.
+  </p>
+
+  <h3>Step 1 — Clone the repository</h3>
+  <div class="copy-wrap">
+    <pre>git clone https://github.com/Team-Haikyu/Mugen-Train.git
+cd Mugen-Train</pre>
+    <button class="copy-button" onclick="copyPrevious(this)">Copy</button>
+  </div>
+
+  <h3>Step 2 — Inspect the application environment</h3>
+  <ul>
+    <li>Identify the PHP version required by the source code.</li>
+    <li>Inspect the <code>connect/</code> directory for database connection settings.</li>
+    <li>Identify the database driver and server expected by the application.</li>
+    <li>Check whether the application expects a specific web server configuration.</li>
+  </ul>
+
+  <h3>Step 3 — Review the database script</h3>
+  <p>
+    Examine <code>db.sql</code> before execution. It contains
+    Oracle-specific syntax such as <code>VARCHAR2</code>,
+    <code>NUMBER</code>, sequences, and triggers. Use a compatible
+    Oracle environment if that is what the connection code expects.
+  </p>
+
+  <h3>Step 4 — Configure the connection</h3>
+  <p>
+    Configure the application's database connection using the
+    actual driver, credentials, and database service required by
+    the project. Avoid publishing credentials in source control.
+  </p>
+
+  <h3>Step 5 — Run and validate</h3>
+  <p>
+    Configure the PHP application in a compatible local web-server
+    environment, then validate the user area, admin area,
+    authentication, and database operations.
+  </p>
+
+  <div class="warning">
+    No exact launch command, database import command, PHP version,
+    or local application URL is specified here because these details
+    have not been verified from the repository's connection and
+    application files.
+  </div>
+</section>
+
+<section id="limitations">
+  <div class="kicker">10 / Verification</div>
+  <div class="section-title">
+    <div class="section-index">10</div>
+    <div>
+      <h2>Documentation Notes and Verification</h2>
+      <div class="section-subtitle">What is confirmed and what still needs validation.</div>
+    </div>
+  </div>
+
+  <p>
+    This document distinguishes repository-confirmed information
+    from logical diagrams and setup recommendations.
+  </p>
+
+  <table>
+    <tr><th>Area</th><th>Documentation status</th></tr>
+    <tr>
+      <td>Project purpose</td>
+      <td>Confirmed by repository description.</td>
+    </tr>
+    <tr>
+      <td>Top-level directories</td>
+      <td>Confirmed by repository listing.</td>
+    </tr>
+    <tr>
+      <td>Database entities</td>
+      <td>Derived from the supplied <code>db.sql</code> script.</td>
+    </tr>
+    <tr>
+      <td>Architecture diagram</td>
+      <td>Logical architecture based on repository areas.</td>
+    </tr>
+    <tr>
+      <td>ER diagram</td>
+      <td>Conceptual relationship diagram based on database declarations.</td>
+    </tr>
+    <tr>
+      <td>Installation procedure</td>
+      <td>Requires verification against connection and application files.</td>
+    </tr>
+    <tr>
+      <td>Detailed business rules</td>
+      <td>Require source-code inspection.</td>
+    </tr>
+  </table>
+</section>
+
+<section id="references">
+  <div class="kicker">11 / Source Material</div>
+  <div class="section-title">
+    <div class="section-index">11</div>
+    <div>
+      <h2>References</h2>
+      <div class="section-subtitle">Project source and supporting material.</div>
+    </div>
+  </div>
+
+  <ul>
+    <li>
+      <a href="https://github.com/Team-Haikyu/Mugen-Train"
+         target="_blank" rel="noopener noreferrer">
+        Mugen-Train — GitHub Repository
+      </a>
+    </li>
+    <li>
+      <a href="https://github.com/Team-Haikyu/Mugen-Train/blob/main/db.sql"
+         target="_blank" rel="noopener noreferrer">
+        Database Script — db.sql
+      </a>
+    </li>
+    <li>
+      <a href="https://github.com/Team-Haikyu/Mugen-Train/blob/main/README.md"
+         target="_blank" rel="noopener noreferrer">
+        Project README
+      </a>
+    </li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <strong>Mugen-Train · Technical Project Documentation</strong>
+  Architecture · Database Design · Repository · Development Reference
+</footer>
+
+<a href="#top" class="back-top" id="backTop" aria-label="Back to top">↑</a>
+
+<script>
+// Reading progress and back-to-top button
+const progressBar = document.getElementById("progressBar");
+const backTop = document.getElementById("backTop");
+
+function updateProgress() {
+  const total =
+    document.documentElement.scrollHeight - window.innerHeight;
+
+  const progress = total > 0
+    ? (window.scrollY / total) * 100
+    : 0;
+
+  progressBar.style.width = progress + "%";
+  backTop.classList.toggle("visible", window.scrollY > 450);
+}
+
+window.addEventListener("scroll", updateProgress);
+updateProgress();
+
+
+// Highlight the active section in the sidebar and metro map
+const docSections = document.querySelectorAll("main section[id]");
+const navLinks = document.querySelectorAll("#sectionNav a");
+const mapStations = document.querySelectorAll(
+  ".metro-desktop .station[data-section]"
+);
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+
+    const currentId = entry.target.id;
+
+    navLinks.forEach(link => {
+      const active =
+        link.getAttribute("href") === "#" + currentId;
+
+      link.classList.toggle("active", active);
+    });
+
+    mapStations.forEach(station => {
+      station.classList.toggle(
+        "active",
+        station.dataset.section === currentId
+      );
+    });
+  });
+}, {
+  rootMargin: "-20% 0px -65% 0px",
+  threshold: 0
+});
+
+docSections.forEach(section => observer.observe(section));
+
+
+// Search/filter the sidebar sections
+const navSearch = document.getElementById("navSearch");
+
+navSearch.addEventListener("input", () => {
+  const query = navSearch.value.toLowerCase().trim();
+
+  navLinks.forEach(link => {
+    const matches = link.textContent.toLowerCase().includes(query);
+    link.style.display = matches ? "flex" : "none";
+  });
+});
+
+
+// Copy code blocks
+async function copyPrevious(button) {
+  const pre = button.parentElement.querySelector("pre");
+  const text = pre.innerText;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied!";
+
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, 1400);
+  } catch (error) {
+    button.textContent = "Copy unavailable";
+
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, 1400);
+  }
+}
+</script>
+
+</body>
+</html>
